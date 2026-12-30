@@ -20,7 +20,7 @@ const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function open() {
   const t = await token(), r = await fetch(URL_ + '/rest/v1/docs?path=eq.secret/bundle&select=data', {headers:{apikey:KEY, Authorization:'Bearer ' + t}});
   if (!r.ok) throw {status:r.status}; const row = (await r.json())[0]; if (!row) throw {code:'not_owner'};
-  const file = await fetch('app.enc?v=6d64d97145'); if (!file.ok) throw {code:'file'}; const buf = new Uint8Array(await file.arrayBuffer());
+  const file = await fetch('app.enc?v=256e9e590b'); if (!file.ok) throw {code:'file'}; const buf = new Uint8Array(await file.arrayBuffer());
   const key = await crypto.subtle.importKey('raw', b64(row.data.k), 'AES-GCM', false, ['decrypt']);
   const app = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:buf.slice(0, 12)}, key, buf.slice(12))));
   const img = {}; for (const [n, d] of Object.entries(app.img)) img[n] = URL.createObjectURL(new Blob([b64(d)], {type:'image/webp'})); window.ASSET = n => img[n] || n;
