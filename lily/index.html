@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>英会話アプリ</title><link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style id="login-css">body{color-scheme:light;margin:0;min-height:100vh;display:grid;place-items:center;background:#3d0f25;color:#35121f;font:500 16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic UI",Meiryo,sans-serif}form{box-sizing:border-box;width:min(92vw,400px);background:#fff4ef;border-radius:22px;padding:28px 24px}h1{font-size:24px;margin:0 0 12px}label{display:block;margin:12px 0 4px}input{box-sizing:border-box;width:100%;min-height:48px;font:inherit;border:1.5px solid #e9bfb8;border-radius:12px;padding:8px 12px;background:#fff;color:inherit}button{font:inherit;font-weight:700;width:100%;min-height:48px;margin-top:20px;border:0;border-radius:12px;background:#c92c56;color:#fff;cursor:pointer}button:disabled{opacity:.6}:focus-visible{outline:3px solid #ffb35c;outline-offset:2px}#msg{margin:14px 0 0;min-height:1.6em}</style></head>
+<body><form id="login" hidden><h1>英会話アプリ</h1><label for="em">メールアドレス</label><input id="em" type="email" autocomplete="username" required><label for="pw">パスワード</label><input id="pw" type="password" autocomplete="current-password" required><button>ログイン</button><p id="msg" role="status"></p></form>
+<script>
+'use strict';
+{
+// The publishable key only names the project. Every row is protected by the owner-only rule on the server.
+const URL_ = 'https://jeozdkvnpgoiefzdlsly.supabase.co', KEY = 'sb_publishable_Qn7L1AlHCjJLOU7DFlcmgA_Z0NsF81L', LS = 'eikaiwa-login';
+const f = document.getElementById('login'), msg = document.getElementById('msg'), btn = f.querySelector('button');
+let ses = null; try { ses = JSON.parse(localStorage.getItem(LS)); } catch {}
+const keep = s => { ses = s && {a:s.access_token, r:s.refresh_token, x:Date.now() + s.expires_in * 1000}; try { ses ? localStorage.setItem(LS, JSON.stringify(ses)) : localStorage.removeItem(LS); } catch {} };
+const auth = async (type, body) => { const r = await fetch(URL_ + '/auth/v1/token?grant_type=' + type, {method:'POST', headers:{apikey:KEY, 'Content-Type':'application/json'}, body:JSON.stringify(body)}); const j = await r.json().catch(() => ({})); if (!r.ok) throw {status:r.status, code:j.error_code}; keep(j); };
+let going = null;
+const token = async () => { if (!ses) throw {code:'session_expired'}; if (Date.now() > ses.x - 60000) { going ??= auth('refresh_token', {refresh_token:ses.r}).finally(() => going = null); try { await going; } catch (e) { if (e.status) { keep(null); throw {code:'session_expired'}; } throw e; } } return ses.a; };
+window.APP = {url:URL_, key:KEY, token, async logout() { try { await fetch(URL_ + '/auth/v1/logout?scope=local', {method:'POST', headers:{apikey:KEY, Authorization:'Bearer ' + ses.a}}); } catch {} keep(null); location.reload(); }};
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function open() {
+  const t = await token(), r = await fetch(URL_ + '/rest/v1/docs?path=eq.secret/bundle&select=data', {headers:{apikey:KEY, Authorization:'Bearer ' + t}});
+  if (!r.ok) throw {status:r.status}; const row = (await r.json())[0]; if (!row) throw {code:'not_owner'};
+  const file = await fetch('app.enc?v=256e9e590b'); if (!file.ok) throw {code:'file'}; const buf = new Uint8Array(await file.arrayBuffer());
+  const key = await crypto.subtle.importKey('raw', b64(row.data.k), 'AES-GCM', false, ['decrypt']);
+  const app = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:buf.slice(0, 12)}, key, buf.slice(12))));
+  const img = {}; for (const [n, d] of Object.entries(app.img)) img[n] = URL.createObjectURL(new Blob([b64(d)], {type:'image/webp'})); window.ASSET = n => img[n] || n;
+  document.getElementById('login-css').remove(); const st = document.createElement('style'); st.textContent = app.css; document.head.append(st); document.body.innerHTML = app.body;
+  for (const code of app.js) { const s = document.createElement('script'); s.textContent = code; document.body.append(s); }
+}
+const show = m => { f.hidden = false; msg.textContent = m || ''; btn.disabled = false; };
+const why = e => e?.code === 'not_owner' ? 'ログインできましたが、利用の登録がまだです。Claudeに「登録した」と伝えてください。' : e?.code === 'session_expired' ? 'もう一度ログインしてください。' : e?.status === 400 ? 'メールアドレスかパスワードが違います。' : e?.status === 429 ? '試した回数が多すぎます。数分待ってください。' : 'つながりませんでした。少し待ってから、もう一度試してください。';
+f.addEventListener('submit', async e => { e.preventDefault(); btn.disabled = true; msg.textContent = 'ログインしています…'; try { await auth('password', {email:document.getElementById('em').value.trim(), password:document.getElementById('pw').value}); document.getElementById('pw').value = ''; msg.textContent = 'アプリを読み込んでいます…'; await open(); } catch (x) { console.warn(x); show(why(x)); } });
+if (ses) open().catch(x => { console.warn(x); show(why(x)); }); else show();
+}
+</script></body></html>
