@@ -17,7 +17,7 @@ const token = async () => { try { ses = JSON.parse(localStorage.getItem(LS)) || 
 window.APP = {url:URL_, key:KEY, token, async logout() { try { await fetch(URL_ + '/auth/v1/logout?scope=local', {method:'POST', headers:{apikey:KEY, Authorization:'Bearer ' + ses.a}}); } catch {} keep(null); location.reload(); }};
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function open() {
-  const early = fetch('app.enc?v=c4c0c03074'); early.catch(() => {});
+  const early = fetch('app.enc?v=c500d70f70'); early.catch(() => {});
   const t = await token(), r = await fetch(URL_ + '/rest/v1/docs?path=eq.secret/bundle&select=data', {headers:{apikey:KEY, Authorization:'Bearer ' + t}});
   if (!r.ok) throw {status:r.status}; const row = (await r.json())[0]; if (!row) throw {code:'not_owner'};
   const file = await early; if (!file.ok) throw {code:'file'}; const buf = new Uint8Array(await file.arrayBuffer());
