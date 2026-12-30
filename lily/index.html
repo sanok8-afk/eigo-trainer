@@ -18,7 +18,7 @@ const token = async () => { if (!ses) throw {code:'session_expired'}; if (Date.n
 window.APP = {url:URL_, key:KEY, token, async logout() { try { await fetch(URL_ + '/auth/v1/logout?scope=local', {method:'POST', headers:{apikey:KEY, Authorization:'Bearer ' + ses.a}}); } catch {} keep(null); location.reload(); }};
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function open() {
-  const early = fetch('app.enc?v=ccdc417cd0'); early.catch(() => {});
+  const early = fetch('app.enc?v=61dc65a065'); early.catch(() => {});
   const t = await token(), r = await fetch(URL_ + '/rest/v1/docs?path=eq.secret/bundle&select=data', {headers:{apikey:KEY, Authorization:'Bearer ' + t}});
   if (!r.ok) throw {status:r.status}; const row = (await r.json())[0]; if (!row) throw {code:'not_owner'};
   const file = await early; if (!file.ok) throw {code:'file'}; const buf = new Uint8Array(await file.arrayBuffer());
