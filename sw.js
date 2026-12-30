@@ -1,5 +1,5 @@
 // 通信できれば最新版、3秒待ってもだめなら端末に保存した版を出す
-const C='eitore-4208fb7984',F=['./','manifest.webmanifest','icon-192.png','icon-512.png'];
+const C='eitore-eb53792383',F=['./','manifest.webmanifest','icon-192.png','icon-512.png'];
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('eitore-')&&x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
